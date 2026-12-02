@@ -36,6 +36,10 @@ for tool in cargo zig cargo-zigbuild cargo-generate-rpm dpkg-deb sha256sum; do n
 appimagetool="${APPIMAGETOOL:-$tools/appimagetool}"
 runtime="${APPIMAGE_RUNTIME:-$tools/runtime-x86_64}"
 [ -x "$appimagetool" ] && [ -f "$runtime" ] || { echo "build.sh: appimagetool or its runtime is missing (see README)" >&2; exit 1; }
+# Pinned: appimagetool 1.9.1 and type2-runtime 20251108 (GitHub releases; the README downloads them).
+pinned() { [ "$(sha256sum "$1" | cut -d' ' -f1)" = "$2" ] || { echo "build.sh: $1 is not the pinned release (see README)" >&2; exit 1; }; }
+pinned "$appimagetool" ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+pinned "$runtime" 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
 
 cd "$here"
 echo "Tinkjam Sync for Linux $version ($build)"

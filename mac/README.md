@@ -58,6 +58,11 @@ PC, so copy `dist/mac.json` there and run `node ../tinkjam/scripts/sign-release.
 its zip on trellium.org, which every installed copy reaches). Installed copies read `mac.json` (`version`, `build`, `url`,
 `sha256`, `minimumSystemVersion`, `keyId`, `signature`) and update to a newer `version`.
 Agents and terminals install with `curl -fsSL https://tinkjam.com/downloads/install.sh | bash`.
+`install.sh` checks `mac.json`'s signature as the app does (with macOS's own `openssl` and `plutil`),
+downloads the zip `mac.json` names and checks it against the signed `sha256`. `--dev` reads
+`mac.json` from `TINKJAM_DOWNLOAD_BASE` instead (still signature-checked; otherwise that variable is
+ignored). After a build, `bash mac/scripts/test-install-verify.sh` checks the release check against
+`dist/mac.json`, its zip and tampered copies of both.
 
 ## Testing without touching the real setup
 
@@ -65,7 +70,8 @@ Launch arguments (or `defaults write org.trellium.tinkjam-sync-app <key> <value>
 
 - `-BaseDirectory <dir>`: a throwaway home instead of `~/.tinkjam`. Such a copy never touches the
   login item or the LaunchAgent and keeps its own preferences.
-- `-SyncManifestURL`, `-AppManifestURL`, `-SyncPackageURL`, `-HostedAppURL`: point at a local server.
+- `-SyncManifestURL`, `-AppManifestURL`, `-SyncPackageURL`, `-HostedAppURL`, `-DownloadPageURL`:
+  point at a local server. Debug builds (`swift build`) only; a release build ignores them.
 - `-SkipMoveToApplications YES`: no "Move to Applications?" prompt when run from elsewhere.
 
 `open -a "<path to the app>" "tinkjam-sync://<action>"` runs an action in that copy: `connect`,

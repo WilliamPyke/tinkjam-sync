@@ -1,8 +1,9 @@
 import Foundation
 
-/// Fixed addresses and pins. Each URL can be overridden with a user default of the same name
-/// (for example `-SyncManifestURL http://127.0.0.1:8000/sync.json` as a launch argument), which
-/// is how the app is tested against a local server.
+/// Fixed addresses and pins. In a debug build (`swift build`) each URL can be overridden with a
+/// user default of the same name (for example `-SyncManifestURL http://127.0.0.1:8000/sync.json`
+/// as a launch argument), which is how the app is tested against a local server. A release build
+/// ignores them.
 enum Config {
     static let bundleIdentifier = "org.trellium.tinkjam-sync-app"
     static let hostedAppURL = url("HostedAppURL", "https://app.tinkjam.com")
@@ -39,18 +40,22 @@ enum Config {
     /// Sync rewrites sync-status.json every 30 seconds once connected; older than this, it is not trusted.
     static let statusStaleAfter: TimeInterval = 120
 
-    private static func urls(_ key: String, _ path: String) -> [URL] {
+    private static func overridden(_ key: String) -> URL? {
+        #if DEBUG
         if let value = UserDefaults.standard.string(forKey: key), let url = URL(string: value) {
-            return [url]
+            return url
         }
+        #endif
+        return nil
+    }
+
+    private static func urls(_ key: String, _ path: String) -> [URL] {
+        if let url = overridden(key) { return [url] }
         return ["https://tinkjam.com", "https://trellium.org"].map { URL(string: $0 + path)! }
     }
 
     private static func url(_ key: String, _ fallback: String) -> URL {
-        if let value = UserDefaults.standard.string(forKey: key), let url = URL(string: value) {
-            return url
-        }
-        return URL(string: fallback)!
+        overridden(key) ?? URL(string: fallback)!
     }
 }
 

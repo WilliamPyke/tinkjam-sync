@@ -38,17 +38,22 @@ namespace TinkjamSync
         static readonly TimeSpan DisconnectTimeout = TimeSpan.FromMinutes(2);
 
         // Each manifest from tinkjam.com, else the same file on trellium.org; an override stands alone.
-        static string[] SyncManifestUrls => Addresses(Env("TINKJAM_SYNC_PACKAGE_MANIFEST"), "/sync.json");
-        static string[] AppManifestUrls => Addresses(Env("TINKJAM_SYNC_UPDATE_URL"), "/downloads/windows.json");
+        static string[] SyncManifestUrls => Addresses(AddressOverride("TINKJAM_SYNC_PACKAGE_MANIFEST"), "/sync.json");
+        static string[] AppManifestUrls => Addresses(AddressOverride("TINKJAM_SYNC_UPDATE_URL"), "/downloads/windows.json");
 
         static string[] Addresses(string overridden, string path) =>
             overridden != null ? new[] { overridden } : new[] { "https://tinkjam.com" + path, "https://trellium.org" + path };
 
-        static string Env(string name)
+        // Read only in a Debug build: a release build always uses the fixed addresses.
+#if DEBUG
+        static string AddressOverride(string name)
         {
             var value = Environment.GetEnvironmentVariable(name);
             return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         }
+#else
+        static string AddressOverride(string name) => null;
+#endif
 
         sealed class Staged
         {

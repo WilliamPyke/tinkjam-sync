@@ -1,5 +1,6 @@
-//! Fixed addresses and pins, and where everything lives. Each address can be overridden with an
-//! environment variable, which is how the app is tested against a local server.
+//! Fixed addresses and pins, and where everything lives. In a development build (`cargo build`)
+//! each address can be overridden with an environment variable, which is how the app is tested
+//! against a local server; a release build ignores them.
 
 use std::path::{Path, PathBuf};
 
@@ -39,6 +40,15 @@ fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty())
 }
 
+/// An address override, read only in a development build.
+fn address_override(name: &str) -> Option<String> {
+    if cfg!(debug_assertions) {
+        env(name)
+    } else {
+        None
+    }
+}
+
 /// Each manifest from tinkjam.com, else the same file on trellium.org; an override stands alone.
 fn addresses(overridden: Option<String>, path: &str) -> Vec<String> {
     match overridden {
@@ -48,29 +58,29 @@ fn addresses(overridden: Option<String>, path: &str) -> Vec<String> {
 }
 
 pub fn sync_manifest_urls() -> Vec<String> {
-    addresses(env("TINKJAM_SYNC_MANIFEST_URL"), "/sync.json")
+    addresses(address_override("TINKJAM_SYNC_MANIFEST_URL"), "/sync.json")
 }
 
 pub fn app_manifest_urls() -> Vec<String> {
-    addresses(env("TINKJAM_APP_MANIFEST_URL"), "/downloads/linux.json")
+    addresses(address_override("TINKJAM_APP_MANIFEST_URL"), "/downloads/linux.json")
 }
 
 /// The tarball's address as signed manifests name it: still trellium.org, which every copy out
 /// there reaches (tinkjam.com serves the same file).
 pub fn sync_package_url() -> String {
-    env("TINKJAM_SYNC_PACKAGE_URL").unwrap_or_else(|| "https://trellium.org/sync.tgz".into())
+    address_override("TINKJAM_SYNC_PACKAGE_URL").unwrap_or_else(|| "https://trellium.org/sync.tgz".into())
 }
 
 pub fn hosted_app_url() -> String {
-    env("TINKJAM_HOSTED_APP_URL").unwrap_or_else(|| "https://app.tinkjam.com".into())
+    address_override("TINKJAM_HOSTED_APP_URL").unwrap_or_else(|| "https://app.tinkjam.com".into())
 }
 
 pub fn download_page_url() -> String {
-    env("TINKJAM_DOWNLOAD_PAGE_URL").unwrap_or_else(|| "https://tinkjam.com/download".into())
+    address_override("TINKJAM_DOWNLOAD_PAGE_URL").unwrap_or_else(|| "https://tinkjam.com/download".into())
 }
 
 pub fn node_dist_url() -> String {
-    env("TINKJAM_NODE_DIST_URL").unwrap_or_else(|| "https://nodejs.org/dist".into())
+    address_override("TINKJAM_NODE_DIST_URL").unwrap_or_else(|| "https://nodejs.org/dist".into())
 }
 
 /// Test hook: never open a browser, only log the approval link (and keep it in the panel).

@@ -37,6 +37,13 @@ manifest, so a server alone cannot push an update. The code is in `ReleaseSignat
 `ReleaseSignature.cs` and `signature.rs`. Maintainers sign with `scripts/sign-release.ts` in the
 Tinkjam repository; the build notes here assume it is checked out beside this one as `../tinkjam`.
 
+The terminal installers, `mac/scripts/install.sh` and `windows/install.ps1`, hold the same keys:
+they check the manifest's signature, then check the download against the SHA-256 it signs, and
+install nothing when either fails. `mac/scripts/test-install-verify.sh` and
+`windows/test-install-verify.ps1` check them against a signed manifest and tampered copies.
+
+Security problems: see [SECURITY.md](SECURITY.md).
+
 ## Building
 
 - Mac: [`mac/README.md`](mac/README.md)

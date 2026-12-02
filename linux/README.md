@@ -43,8 +43,13 @@ Run on Linux (WSL works). Nothing needs root; the tools live in `$TOOLS`
 curl -fsSL https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz | tar -xJ -C "$TOOLS" && mv "$TOOLS"/zig-x86_64-linux-0.14.1 "$TOOLS/zig"
 cargo install --root "$TOOLS" cargo-zigbuild cargo-generate-rpm
 rustup target add x86_64-unknown-linux-musl
-curl -fsSLo "$TOOLS/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage && chmod +x "$TOOLS/appimagetool"
-curl -fsSLo "$TOOLS/runtime-x86_64" https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+# appimagetool 1.9.1 and type2-runtime 20251108; build.sh refuses other files (hashes in build.sh)
+curl -fsSLo "$TOOLS/appimagetool" https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage && chmod +x "$TOOLS/appimagetool"
+curl -fsSLo "$TOOLS/runtime-x86_64" https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+sha256sum -c <<EOF
+ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  $TOOLS/appimagetool
+2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  $TOOLS/runtime-x86_64
+EOF
 
 # each release (version from Cargo.toml; the build stamp is the UTC time)
 OUT=/some/folder CARGO_TARGET_DIR=~/tinkjam-linux-build/target linux/scripts/build.sh
@@ -71,8 +76,9 @@ checks a manifest the way installed copies do.
 - `--base-dir <dir>` or `TINKJAM_SYNC_HOME`: a throwaway home. Such a copy never writes the login
   item or the app-menu entry. A temporary `HOME` and `XDG_*` folders isolate everything else.
 - `TINKJAM_SYNC_MANIFEST_URL`, `TINKJAM_APP_MANIFEST_URL`, `TINKJAM_SYNC_PACKAGE_URL`,
-  `TINKJAM_HOSTED_APP_URL`, `TINKJAM_NODE_DIST_URL`: point at a local server (plain http only on
-  127.0.0.1).
+  `TINKJAM_HOSTED_APP_URL`, `TINKJAM_DOWNLOAD_PAGE_URL`, `TINKJAM_NODE_DIST_URL`: point at a local
+  server (plain http only on 127.0.0.1). Development builds (`cargo build`) only; a release build
+  ignores them.
 - `TINKJAM_SYNC_NO_BROWSER=1`: never opens the browser; the approval link is only logged. Use it
   to stop at the point a real approval would begin.
 - Windows: `tinkjam-sync --window setup|panel|home` with `TINKJAM_SYNC_FAKE_VIEW=<view.json>`
